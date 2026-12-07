@@ -1,0 +1,84 @@
+========================================================
+  ULTIMATE MOD MENU - SOURCE CODE PACKAGE  (v2.0.0)
+========================================================
+
+This package contains the complete C# source for the
+PVZ Fusion Ultimate Mod Menu, plus the build/deploy script.
+
+--------------------------------------------------------
+WHAT YOU NEED
+--------------------------------------------------------
+1. Plants vs. Zombies Fusion installed, with MelonLoader
+   v0.7.x (x64) already installed and run once so that
+   MelonLoader\Il2CppAssemblies exists.
+2. .NET 6.0 SDK (to build) - https://dotnet.microsoft.com/download/dotnet/6.0
+3. The game folder that contains PlantsVsZombiesRH.exe.
+
+--------------------------------------------------------
+BUILD + AUTO-DEPLOY (one command)
+--------------------------------------------------------
+From a PowerShell prompt in this folder:
+
+  ./build-and-deploy.ps1 -GameDir "C:\Path\To\PVZ fusion"
+
+The script builds in Release mode and the project's
+DeployMod MSBuild target automatically copies:
+
+  <GameDir>\Mods\UltimateModMenu.dll
+  <GameDir>\UserLibs\ImGui.NET.dll
+  <GameDir>\UserLibs\Vortice.*.dll
+  <GameDir>\UserLibs\SharpGen.Runtime*.dll
+  <GameDir>\UserLibs\cimgui.dll
+
+If -GameDir is omitted the script tries the parent folder
+of this project, then its own folder, then the default
+C:\Users\User\Downloads\PVZ fusion.
+
+--------------------------------------------------------
+BUILD WITH DOTNET DIRECTLY
+--------------------------------------------------------
+  dotnet build PVZFusionModMenu.csproj -c Release -p:GameDir="C:\Path\To\PVZ fusion"
+
+Output DLL:
+  bin\Release\net6.0\UltimateModMenu.dll
+
+If the game is running it locks Mods\UltimateModMenu.dll. Compile
+without deploying, then close the game and re-run the normal build:
+
+  dotnet build PVZFusionModMenu.csproj -c Release -p:SkipDeploy=true
+
+The csproj also supports overriding GameDir with an
+environment variable or MSBuild property, so the same
+source can deploy to any install path.
+
+--------------------------------------------------------
+SOURCE FILES
+--------------------------------------------------------
+  Plugin.cs                 MelonLoader entry point
+  ModState.cs               Toggles, multipliers, config, keybinds
+  GameCheats.cs             Harmony patches + game logic + fire-rate bypass
+  ModMenuUI.cs              Dear ImGui tabs, spawners, sprite previews
+  D3D11ImGuiOverlay.cs      D3D11/ImGui renderer + texture registry + input
+  SpriteCache.cs            Main-thread sprite extraction + cache
+  PVZFusionModMenu.csproj   Build + auto-deploy configuration
+  build-and-deploy.ps1      Convenience build/deploy script
+  README.md                 Technical overview
+  README_INSTALL.txt        End-user install instructions
+
+--------------------------------------------------------
+IMPORTANT UPGRADE NOTE
+--------------------------------------------------------
+If an older build is present, delete:
+  <GameDir>\Mods\PVZFusionModMenu.dll
+
+The new build is named UltimateModMenu.dll. Loading both
+would create two overlapping menus.
+
+--------------------------------------------------------
+NOTES
+--------------------------------------------------------
+* Singleplayer only.
+* Back up your save before using unlock/save cheats.
+* Settings are stored in <GameDir>\UserData\UltimateModMenu.json.
+* If you add new files, include them in the .csproj automatically
+  (SDK-style project globs *.cs by default).
