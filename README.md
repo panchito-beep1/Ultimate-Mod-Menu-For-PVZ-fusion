@@ -16,6 +16,10 @@ Current release: **2.2.0** for PVZ Fusion 4.2 (single-player).
 - Heal and huge-health actions now support Parallel Universe plant entities; normal and Separate Universe behavior remains separated.
 - Preserved the 2.1.0 bug fixes for sprite preview retry and even-sized multi-place patterns.
 
+### Parallel Universe Notice
+
+I genuinely don't know why, but Parallel Universe is weird. I don't recommend mixing non-Parallel Universe cheats with Parallel Universe cheats since it is really buggy. This update contains some Parallel Universe-specific cheats, but I have detected 2 errors: mouse spawn doesn't work, and no delay on plants also does not work; this will be fixed; don't worry.
+
 ## 2.1.0 updates
 
 - Failed sprite lookups are retried after the first cache pass when game resources are not ready.
