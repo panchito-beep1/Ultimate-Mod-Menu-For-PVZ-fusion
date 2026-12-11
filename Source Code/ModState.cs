@@ -392,6 +392,10 @@ public static class ModState
 
 	public static int ParallelUniverseZombieIndex = 0;
 
+	public static int ParallelUniverseSpawnCol = 0;
+
+	public static int ParallelUniverseSpawnRow = 0;
+
 	public static int SeparateUniverseSun = 0;
 
 	public static int SeparateUniverseHP = 0;

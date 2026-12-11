@@ -1416,7 +1416,55 @@ public static class GameCheats
 			ModState.StatusMessage = "Not in Parallel Universe!";
 			return;
 		}
-		ModState.StatusMessage = (((Object)(object)instance2.CreatePlant(instance, plantType, col, row) != (Object)null) ? $"[Parallel] Spawned {plantType} at ({col}, {row})." : $"[Parallel] Could not spawn {plantType} at ({col}, {row}).");
+		col = Math.Clamp(col, 0, Math.Max(0, instance.ColumNum - 1));
+		row = Math.Clamp(row, 0, Math.Max(0, instance.RowNum - 1));
+		try
+		{
+			Npz.Grid grid = null;
+			if (!instance.TryGetGrid(col, row, out grid) || (Object)(object)grid == (Object)null)
+			{
+				ModState.StatusMessage = $"[Parallel] Invalid grid tile ({col}, {row}).";
+				return;
+			}
+			Npz.PlantEntity created = instance2.CreatePlant(instance, plantType, col, row);
+			ModState.StatusMessage = ((Object)(object)created != (Object)null)
+				? $"[Parallel] Spawned {plantType} at ({col}, {row})."
+				: $"[Parallel] Could not spawn {plantType} at ({col}, {row}); the grid or placement rules rejected it.";
+		}
+		catch (Exception ex)
+		{
+			ModState.StatusMessage = $"[Parallel] Spawn failed: {ex.Message}";
+		}
+	}
+
+	public static void SpawnParallelPlantAtMouse()
+	{
+		Npz.Board board = Npz.Board.Instance;
+		if ((Object)(object)board == (Object)null)
+		{
+			ModState.StatusMessage = "Not in Parallel Universe!";
+			return;
+		}
+		try
+		{
+			Npz.Grid grid = board.MouseGrid;
+			if ((Object)(object)grid == (Object)null)
+			{
+				ModState.StatusMessage = "[Parallel] No grid tile under the mouse.";
+				return;
+			}
+			int index = Math.Clamp(ModState.ParallelUniversePlantIndex, 0, Math.Max(0, NewPvzPlantValues.Length - 1));
+			if (NewPvzPlantValues.Length == 0)
+			{
+				ModState.StatusMessage = "[Parallel] No plant types are available.";
+				return;
+			}
+			SpawnNewPvzPlant(grid.column, grid.row, NewPvzPlantValues[index]);
+		}
+		catch (Exception ex)
+		{
+			ModState.StatusMessage = $"[Parallel] Mouse spawn failed: {ex.Message}";
+		}
 	}
 
 	public static void FillNewPvzLawn(Npz.PlantType plantType)
@@ -1466,6 +1514,47 @@ public static class GameCheats
 			}
 		}
 		ModState.StatusMessage = $"[Parallel] Spawned {num}x {zombieType} at row {row}.";
+	}
+
+	public static void SpawnParallelZombieAtMouse()
+	{
+		Npz.Board board = Npz.Board.Instance;
+		Npz.EntityManager manager = Singleton<Npz.EntityManager>.Instance;
+		if ((Object)(object)board == (Object)null || manager == null)
+		{
+			ModState.StatusMessage = "Not in Parallel Universe!";
+			return;
+		}
+		try
+		{
+			Npz.Grid grid = board.MouseGrid;
+			if ((Object)(object)grid == (Object)null)
+			{
+				ModState.StatusMessage = "[Parallel] No grid tile under the mouse.";
+				return;
+			}
+			int index = Math.Clamp(ModState.ParallelUniverseZombieIndex, 0, Math.Max(0, NewPvzZombieValues.Length - 1));
+			if (NewPvzZombieValues.Length == 0)
+			{
+				ModState.StatusMessage = "[Parallel] No zombie types are available.";
+				return;
+			}
+			int count = Math.Max(1, ModState.ZombieSpawnCount);
+			int spawned = 0;
+			for (int i = 0; i < count; i++)
+			{
+				Npz.ZombieEntity zombie = manager.CreateZombie(board, NewPvzZombieValues[index], grid.column, grid.row);
+				if ((Object)(object)zombie != (Object)null)
+				{
+					spawned++;
+				}
+			}
+			ModState.StatusMessage = $"[Parallel] Spawned {spawned}x {NewPvzZombieValues[index]} at ({grid.column}, {grid.row}).";
+		}
+		catch (Exception ex)
+		{
+			ModState.StatusMessage = $"[Parallel] Zombie mouse spawn failed: {ex.Message}";
+		}
 	}
 
 	public static List<(int col, int row)> GetPatternCoords(int centerCol, int centerRow, MultiPlacePattern pattern, int size, int spacing, int maxCols, int maxRows)
@@ -2236,6 +2325,34 @@ public static class GameCheats
 
 	public static void HealAllPlants()
 	{
+		Npz.Board parallelBoard = Npz.Board.Instance;
+		if ((Object)(object)parallelBoard != (Object)null && parallelBoard.plants != null)
+		{
+			int healed = 0;
+			for (int i = 0; i < parallelBoard.plants.Count; i++)
+			{
+				Npz.GameEntity entity = parallelBoard.plants[i];
+				Npz.PlantEntity plant = ((entity != null) ? ((Il2CppObjectBase)entity).TryCast<Npz.PlantEntity>() : null);
+				if ((Object)(object)plant == (Object)null)
+				{
+					continue;
+				}
+				try
+				{
+					Npz.HealthComponent health = default;
+					if (plant.TryGetEntityComponent<Npz.HealthComponent>(out health) && health != null)
+					{
+						health.currentHealth = health.MaxHealth;
+						healed++;
+					}
+				}
+				catch
+				{
+				}
+			}
+			ModState.StatusMessage = $"[Parallel Universe] Healed {healed} plants.";
+			return;
+		}
 		Board? activeBoard = GetActiveBoard();
 		object obj;
 		if (activeBoard == null)
@@ -2266,6 +2383,35 @@ public static class GameCheats
 
 	public static void SetHugeHealthAllPlants()
 	{
+		Npz.Board parallelBoard = Npz.Board.Instance;
+		if ((Object)(object)parallelBoard != (Object)null && parallelBoard.plants != null)
+		{
+			int changed = 0;
+			for (int i = 0; i < parallelBoard.plants.Count; i++)
+			{
+				Npz.GameEntity entity = parallelBoard.plants[i];
+				Npz.PlantEntity plant = ((entity != null) ? ((Il2CppObjectBase)entity).TryCast<Npz.PlantEntity>() : null);
+				if ((Object)(object)plant == (Object)null)
+				{
+					continue;
+				}
+				try
+				{
+					Npz.HealthComponent health = default;
+					if (plant.TryGetEntityComponent<Npz.HealthComponent>(out health) && health != null)
+					{
+						health.MaxHealth = ModState.HugePlantHealthValue;
+						health.currentHealth = ModState.HugePlantHealthValue;
+						changed++;
+					}
+				}
+				catch
+				{
+				}
+			}
+			ModState.StatusMessage = $"[Parallel Universe] Set {changed} plants to {ModState.HugePlantHealthValue:N0} HP.";
+			return;
+		}
 		Board? activeBoard = GetActiveBoard();
 		object obj;
 		if (activeBoard == null)

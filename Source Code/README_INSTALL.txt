@@ -1,7 +1,7 @@
 ========================================================
   PVZ FUSION - ULTIMATE MOD MENU  (MelonLoader)
 ========================================================
-Version: 2.1.0
+Version: 2.2.0
 Game:    Plants vs. Zombies Fusion (PlantsVsZombiesRH.exe)
 Type:    Singleplayer mod menu / cheat trainer
 Loader:  MelonLoader v0.7.x (x64)

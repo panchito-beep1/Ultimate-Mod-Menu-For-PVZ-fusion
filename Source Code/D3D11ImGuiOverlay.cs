@@ -718,11 +718,15 @@ public static class D3D11ImGuiOverlay
 				}
 				if (ModState.SpawnAtMouseHotkey && num == ModState.KeySpawnPlant)
 				{
-					ModState.MainThreadActions.Enqueue(GameCheats.SpawnPatternAtMouse);
+					ModState.MainThreadActions.Enqueue(ModState.InParallelUniverse
+						? GameCheats.SpawnParallelPlantAtMouse
+						: GameCheats.SpawnPatternAtMouse);
 				}
 				else if (num == ModState.KeySpawnZombie)
 				{
-					ModState.MainThreadActions.Enqueue(GameCheats.SpawnZombieAtMouse);
+					ModState.MainThreadActions.Enqueue(ModState.InParallelUniverse
+						? GameCheats.SpawnParallelZombieAtMouse
+						: GameCheats.SpawnZombieAtMouse);
 				}
 				else if (num == ModState.KeyKillAllZombies)
 				{

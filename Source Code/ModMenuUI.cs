@@ -153,6 +153,11 @@ public static class ModMenuUI
 				DrawBoardWorldTab();
 				ImGui.EndTabItem();
 			}
+			if (ImGui.BeginTabItem("Parallel Universe"))
+			{
+				DrawParallelUniverseTab();
+				ImGui.EndTabItem();
+			}
 			if (ImGui.BeginTabItem("Settings & Keybinds"))
 			{
 				DrawSettingsTab();
@@ -982,48 +987,130 @@ public static class ModMenuUI
 		{
 			ModState.MainThreadActions.Enqueue(GameCheats.FinishCurrentGame);
 		}
+	}
+
+	private static void DrawParallelUniverseTab()
+	{
 		ImGui.Spacing();
+		if (!ModState.InParallelUniverse)
+		{
+			ImGui.TextColored(GoldText, "Parallel Universe board not detected.");
+			ImGui.TextWrapped("Enter a Parallel Universe level before using these controls. Normal-board cheats are intentionally not shown in this mode-specific tab.");
+			return;
+		}
+
+		ImGui.TextColored(AccentText, "Parallel Universe Status");
+		ImGui.TextDisabled($"Grid: {ModState.BoardCols}x{ModState.BoardRows} | Sun: {ModState.CurrentSun} | Wave: {ModState.CurrentWave}/{ModState.MaxWave} | Plants: {ModState.ActivePlantsCount} | Zombies: {ModState.ActiveZombiesCount}");
+		ImGui.Spacing();
+
+		ImGui.TextColored(AccentText, "Economy & Cards");
+		ImGui.Checkbox("Infinite / Target Sun", ref ModState.InfiniteSun);
+		ImGui.InputInt("Target Sun", ref ModState.TargetSun, 1000, 10000);
+		ModState.TargetSun = Math.Clamp(ModState.TargetSun, 0, 999999);
+		ImGui.Checkbox("No Sun Cost", ref ModState.NoSunCost);
+		ImGui.Checkbox("No Plant Cooldown", ref ModState.NoPlantCooldown);
+		ImGui.Checkbox("No Tool Cooldown", ref ModState.NoToolCooldown);
+		ImGui.Checkbox("Auto-Collect Sun", ref ModState.AutoCollectSunAndCoins);
+		ImGui.Spacing();
+
+		ImGui.TextColored(AccentText, "Plant & Zombie Powers");
+		ImGui.Checkbox("Invincible Plants", ref ModState.NoPlantDamage);
+		ImGui.Checkbox("Auto-Heal Plants", ref ModState.AutoHealPlants);
+		ImGui.Checkbox("Huge Plant Health", ref ModState.HugePlantHealth);
+		ImGui.Checkbox("Always Active Plants", ref ModState.AlwaysActivePlants);
+		ImGui.Checkbox("Freeze Zombies", ref ModState.FreezeAllZombies);
+		ImGui.Checkbox("One-Hit Zombie Health", ref ModState.OneHitKillZombies);
+		ImGui.Checkbox("Remove Zombie Armor", ref ModState.ZombieNoArmor);
+		ImGui.Checkbox("Auto-Kill Zombies", ref ModState.AutoKillZombies);
+		ImGui.Spacing();
+
+		if (ImGui.Button("Heal All Parallel Plants", new Vector2(220f, 28f)))
+		{
+			ModState.MainThreadActions.Enqueue(GameCheats.HealAllPlants);
+		}
+		ImGui.SameLine();
+		if (ImGui.Button("Clear All Parallel Plants", new Vector2(-1f, 28f)))
+		{
+			ModState.MainThreadActions.Enqueue(GameCheats.ClearAllPlants);
+		}
+		if (ImGui.Button("Kill All Parallel Zombies", new Vector2(220f, 28f)))
+		{
+			ModState.MainThreadActions.Enqueue(GameCheats.KillAllZombies);
+		}
+		ImGui.SameLine();
+		if (ImGui.Button("Next Parallel Wave", new Vector2(-1f, 28f)))
+		{
+			ModState.MainThreadActions.Enqueue(GameCheats.TriggerNextWave);
+		}
+		ImGui.Spacing();
+
 		ImGui.Separator();
-		ImGui.Spacing();
-		ImGui.TextColored(new Vector4(0.55f, 0.85f, 1f, 1f), "Parallel Universe (NewPVZ) Spawner");
+		ImGui.TextColored(AccentText, "Spawn Tools");
+		int maxCol = Math.Max(0, ModState.BoardCols - 1);
+		int maxRow = Math.Max(0, ModState.BoardRows - 1);
+		ModState.ParallelUniverseSpawnCol = Math.Clamp(ModState.ParallelUniverseSpawnCol, 0, maxCol);
+		ModState.ParallelUniverseSpawnRow = Math.Clamp(ModState.ParallelUniverseSpawnRow, 0, maxRow);
+		ImGui.SliderInt("Plant Column", ref ModState.ParallelUniverseSpawnCol, 0, maxCol);
+		ImGui.SliderInt("Plant Row", ref ModState.ParallelUniverseSpawnRow, 0, maxRow);
+
 		if (GameCheats.NewPvzPlantNames.Length != 0)
 		{
 			ImGui.Combo("Parallel Plant", ref ModState.ParallelUniversePlantIndex, GameCheats.NewPvzPlantNames, GameCheats.NewPvzPlantNames.Length);
-			if (ImGui.Button("Spawn Parallel Plant at (Col, Row)", new Vector2(260f, 26f)))
+			if (ImGui.Button("Spawn at Tile", new Vector2(220f, 28f)))
 			{
-				int idx = Math.Clamp(ModState.ParallelUniversePlantIndex, 0, GameCheats.NewPvzPlantValues.Length - 1);
-				int c = ModState.SpawnCol;
-				int r = ModState.SpawnRow;
+				int plantIndex = Math.Clamp(ModState.ParallelUniversePlantIndex, 0, GameCheats.NewPvzPlantValues.Length - 1);
+				int col = ModState.ParallelUniverseSpawnCol;
+				int row = ModState.ParallelUniverseSpawnRow;
 				ModState.MainThreadActions.Enqueue(() =>
 				{
-					GameCheats.SpawnNewPvzPlant(c, r, GameCheats.NewPvzPlantValues[idx]);
+					GameCheats.SpawnNewPvzPlant(col, row, GameCheats.NewPvzPlantValues[plantIndex]);
 				});
 			}
 			ImGui.SameLine();
-			if (ImGui.Button("Fill Parallel Lawn", new Vector2(-1f, 26f)))
+			if (ImGui.Button("Spawn at Mouse", new Vector2(-1f, 28f)))
 			{
-				int idx2 = Math.Clamp(ModState.ParallelUniversePlantIndex, 0, GameCheats.NewPvzPlantValues.Length - 1);
+				ModState.MainThreadActions.Enqueue(GameCheats.SpawnParallelPlantAtMouse);
+			}
+			if (ImGui.Button("Fill Lawn", new Vector2(-1f, 28f)))
+			{
+				int plantIndex = Math.Clamp(ModState.ParallelUniversePlantIndex, 0, GameCheats.NewPvzPlantValues.Length - 1);
 				ModState.MainThreadActions.Enqueue(() =>
 				{
-					GameCheats.FillNewPvzLawn(GameCheats.NewPvzPlantValues[idx2]);
+					GameCheats.FillNewPvzLawn(GameCheats.NewPvzPlantValues[plantIndex]);
 				});
 			}
 		}
-		if (GameCheats.NewPvzZombieNames.Length == 0)
+		else
 		{
-			return;
+			ImGui.TextDisabled("No Parallel Universe plant types were enumerated.");
 		}
-		ImGui.Combo("Parallel Zombie", ref ModState.ParallelUniverseZombieIndex, GameCheats.NewPvzZombieNames, GameCheats.NewPvzZombieNames.Length);
-		if (ImGui.Button("Spawn Parallel Zombie", new Vector2(-1f, 26f)))
+
+		ImGui.Spacing();
+		ImGui.SliderInt("Zombie Row", ref ModState.ZombieSpawnRow, 0, maxRow);
+		ImGui.SliderInt("Zombie Spawn Count", ref ModState.ZombieSpawnCount, 1, 25);
+		if (GameCheats.NewPvzZombieNames.Length != 0)
 		{
-			int idx3 = Math.Clamp(ModState.ParallelUniverseZombieIndex, 0, GameCheats.NewPvzZombieValues.Length - 1);
-			int r2 = ModState.ZombieSpawnRow;
-			float x = ModState.ZombieSpawnX;
-			int cnt = Math.Max(1, ModState.ZombieSpawnCount);
-			ModState.MainThreadActions.Enqueue(() =>
+			ImGui.Combo("Parallel Zombie", ref ModState.ParallelUniverseZombieIndex, GameCheats.NewPvzZombieNames, GameCheats.NewPvzZombieNames.Length);
+			if (ImGui.Button("Spawn Zombie at Row", new Vector2(220f, 28f)))
 			{
-				GameCheats.SpawnNewPvzZombie(r2, x, GameCheats.NewPvzZombieValues[idx3], cnt);
-			});
+				int zombieIndex = Math.Clamp(ModState.ParallelUniverseZombieIndex, 0, GameCheats.NewPvzZombieValues.Length - 1);
+				int row = ModState.ZombieSpawnRow;
+				float x = ModState.ZombieSpawnX;
+				int count = ModState.ZombieSpawnCount;
+				ModState.MainThreadActions.Enqueue(() =>
+				{
+					GameCheats.SpawnNewPvzZombie(row, x, GameCheats.NewPvzZombieValues[zombieIndex], count);
+				});
+			}
+			ImGui.SameLine();
+			if (ImGui.Button("Spawn at Mouse", new Vector2(-1f, 28f)))
+			{
+				ModState.MainThreadActions.Enqueue(GameCheats.SpawnParallelZombieAtMouse);
+			}
+		}
+		else
+		{
+			ImGui.TextDisabled("No Parallel Universe zombie types were enumerated.");
 		}
 	}
 

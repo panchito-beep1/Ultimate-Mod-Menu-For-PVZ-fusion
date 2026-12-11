@@ -4,9 +4,17 @@ A MelonLoader mod menu for the singleplayer game **Plants vs. Zombies Fusion**
 (`PlantsVsZombiesRH.exe`). Built with MelonLoader, Harmony, Dear ImGui
 (ImGui.NET) and Vortice.Direct3D11.
 
-Version: **2.1.0**
+Version: **2.2.0**
 
 ---
+
+## What's new in 2.2.0
+
+* Exactly one dedicated **Parallel Universe** tab separates mode-specific controls from the normal-board tabs.
+* Parallel Universe plant and zombie mouse/hotkey paths use `Il2CppNewPVZ` APIs.
+* Plant spawning clamps to the detected board size, validates the grid tile, and reports placement/API rejection clearly.
+* Heal All Plants and huge-health actions now operate on Parallel Universe plant health components.
+* Live runtime verification is still required for final confirmation of spawning and cheat behavior.
 
 ## What's new in 2.1.0
 

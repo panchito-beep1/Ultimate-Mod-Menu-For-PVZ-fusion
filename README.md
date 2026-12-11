@@ -2,11 +2,19 @@
 
 A mod menu for **PVZ Fusion**, built with MelonLoader and ImGui.
 
-Current release: **2.1.0** for PVZ Fusion 4.2 (single-player).
+Current release: **2.2.0** for PVZ Fusion 4.2 (single-player).
 
 ![In-game screenshot](https://github.com/user-attachments/assets/8b664a37-c784-48f9-b750-b5fe99f58f8a)
 
 ---
+
+## 2.2.0 updates
+
+- Added one dedicated **Parallel Universe** tab for mode-specific plant/zombie spawns, economy, entity powers, cleanup, waves, and victory actions.
+- Parallel Universe mouse and hotkey spawns now use `Il2CppNewPVZ` board APIs instead of normal-board spawners.
+- Tile spawning validates board dimensions and grid tiles, and reports placement rejection instead of only showing a generic success message.
+- Heal and huge-health actions now support Parallel Universe plant entities; normal and Separate Universe behavior remains separated.
+- Preserved the 2.1.0 bug fixes for sprite preview retry and even-sized multi-place patterns.
 
 ## 2.1.0 updates
 

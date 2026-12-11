@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.2.0 - 2026-12-11
+
+### Bug fixes
+
+- **Bug #003 - Parallel Universe mouse/hotkey spawns used normal-board APIs.** Plant and zombie G/H-style mouse hotkeys now route to the installed `Il2CppNewPVZ` board and entity APIs while in Parallel Universe.
+- **Bug #004 - Parallel Universe tile spawning could report success despite invalid/out-of-bounds grid state.** Plant placement now clamps to board dimensions, verifies the actual grid tile, and reports placement-rule/API rejection clearly.
+- **Bug #005 - Heal All Plants and huge-health actions did not operate on Parallel Universe plants.** Those actions now address `Il2CppNewPVZ.PlantEntity` health components before falling back to normal-board plants.
+
+### Improvements
+
+- Added exactly one dedicated **Parallel Universe** tab. The previous embedded Parallel Universe controls were removed from Board & Odyssey, and normal-board cheats are not mixed into the mode-specific tab.
+- Added Parallel Universe status, sun/card, plant/zombie power controls, explicit tile and mouse spawns, zombie counts, board cleanup, wave, and victory actions.
+- Kept normal-board and Separate Universe support in their existing tabs; unsupported operations are not claimed as working in Parallel Universe.
+
+### Verification
+
+- Release build is compiled against the supplied PVZ Fusion 4.2/MelonLoader and `Il2CppNewPVZ` assemblies.
+- Live in-game interaction remains unverified until the game is launched and tested in Parallel Universe.
+
 ## 2.1.0 - 2026-12-11
 
 Bug IDs below are release-ledger identifiers, not GitHub issue numbers. The repository had no submitted issues to map to these fixes.
