@@ -2,7 +2,20 @@
 
 A mod menu for **PVZ Fusion**, built with MelonLoader and ImGui.
 
+Current release: **2.1.0** for PVZ Fusion 4.2 (single-player).
+
 ![In-game screenshot](https://github.com/user-attachments/assets/8b664a37-c784-48f9-b750-b5fe99f58f8a)
+
+---
+
+## 2.1.0 updates
+
+- Failed sprite lookups are retried after the first cache pass when game resources are not ready.
+- Multi-place patterns now honor even sizes (2, 4, 6, and 8) instead of silently shrinking them.
+- The plant spawner discovers non-sentinel plant values from the installed game's `PlantType` enum. Spawn success still depends on the active game mode and placement rules.
+- This release syncs the repository with the newer local source, including parallel-universe tools and scene-transition texture-cache cleanup.
+
+See [CHANGELOG.md](CHANGELOG.md) for the numbered bug-fix ledger. `Bug #NNN` is a release-note ID, not a GitHub issue number.
 
 ---
 
@@ -18,7 +31,7 @@ After extraction you should have:
    <GameFolder>\Mods\UltimateModMenu.dll
   <GameFolder>\UserLibs\ImGui.NET.dll
   <GameFolder>\UserLibs\cimgui.dll
-  <GameFolder>\UserLibs\Vortice..dll
+  <GameFolder>\UserLibs\Vortice.*.dll
   <GameFolder>\UserLibs\SharpGen.Runtime.dll
 
 
@@ -32,6 +45,9 @@ After extraction you should have:
 
 - **INSERT** or **F1** — toggle the menu.
 - Open **Settings & Keybinds** in the menu to rebind keys, reload the sprite cache, and flip sprites if needed.
+- Plant and zombie spawner lists are populated from the installed game's enums; some entries may be unavailable in a particular mode.
+
+Settings are stored in `<GameFolder>\UserData\PVZFusionModMenu.json`.
 
 ---
 

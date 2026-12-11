@@ -4,7 +4,18 @@ A MelonLoader mod menu for the singleplayer game **Plants vs. Zombies Fusion**
 (`PlantsVsZombiesRH.exe`). Built with MelonLoader, Harmony, Dear ImGui
 (ImGui.NET) and Vortice.Direct3D11.
 
-Version: **2.0.0**
+Version: **2.1.0**
+
+---
+
+## What's new in 2.1.0
+
+* Failed sprite lookups are retried after the initial cache pass, allowing previews to appear when game resources load later.
+* Multi-place pattern sizes 2, 4, 6, and 8 now produce the requested number of rows or columns.
+* Plant lists are built from the installed game's `PlantType` enum rather than a hard-coded list. Actual spawning remains subject to game mode and placement rules.
+* This release syncs the repository with the newer local source, including parallel-universe tools and texture-cache cleanup on scene changes.
+
+See the repository's [CHANGELOG.md](../CHANGELOG.md) for bug IDs. These are release-note identifiers, not GitHub issue numbers.
 
 ---
 
@@ -80,6 +91,8 @@ Output: `bin\Release\net6.0\UltimateModMenu.dll`
 | `ModMenuUI.cs` | ImGui tabs, spawner lists, sprite previews, keybind UI. |
 | `D3D11ImGuiOverlay.cs` | D3D11 + ImGui renderer, texture registry, input hook. |
 | `SpriteCache.cs` | Main-thread sprite extraction and thread-safe cache. |
+| `MultiPlacePattern.cs` | Multi-place pattern options. |
+| `Properties/AssemblyInfo.cs` | MelonLoader metadata and assembly version. |
 | `PVZFusionModMenu.csproj` | Build + auto-deploy configuration. |
 
 ---
@@ -122,6 +135,6 @@ If a sprite appears upside-down, enable **Flip Sprite Vertically** in
 ## Notes
 
 * Singleplayer only. Back up your save before using unlock/save cheats.
-* Settings are stored in `<GameFolder>\UserData\UltimateModMenu.json`.
+* Settings are stored in `<GameFolder>\UserData\PVZFusionModMenu.json`.
 * Delete `<GameFolder>\Mods\PVZFusionModMenu.dll` if upgrading from the old
   build, otherwise MelonLoader will load two menus.

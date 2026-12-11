@@ -1,7 +1,7 @@
 ========================================================
   PVZ FUSION - ULTIMATE MOD MENU  (MelonLoader)
 ========================================================
-Version: 2.0.0
+Version: 2.1.0
 Game:    Plants vs. Zombies Fusion (PlantsVsZombiesRH.exe)
 Type:    Singleplayer mod menu / cheat trainer
 Loader:  MelonLoader v0.7.x (x64)
@@ -107,7 +107,7 @@ FEATURE HIGHLIGHTS
 CONFIG / SAVE LOCATION
 --------------------------------------------------------
 Settings and keybinds are saved to:
-  <GameFolder>\UserData\UltimateModMenu.json
+  <GameFolder>\UserData\PVZFusionModMenu.json
 
 Delete that file to reset everything to defaults.
 
